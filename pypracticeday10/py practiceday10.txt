@@ -1,0 +1,247 @@
+Q1. Extend a Student Record
+
+class Person:
+    def __init__(self, name):
+        self.name = name
+
+
+class Student(Person):
+    def __init__(self, name, marks):
+        super().__init__(name)
+        self.marks = marks
+
+    def display(self):
+        average = sum(self.marks) / len(self.marks)
+        print(f"{self.name}: {average:.1f}")
+
+
+s1 = Student("Meena", [72, 90, 84])
+s1.display()
+
+
+Q2. Protect a Wallet Balance
+
+class Wallet:
+    def __init__(self, balance):
+        self.__balance = balance
+
+    @property
+    def balance(self):
+        return self.__balance
+
+    def deposit(self, amount):
+        if amount > 0:
+            self.__balance += amount
+            return True
+        return False
+
+    def withdraw(self, amount):
+        if amount > 0 and amount <= self.__balance:
+            self.__balance -= amount
+            return True
+        return False
+
+
+w = Wallet(100)
+rejected = []
+
+operations = [
+    ("withdraw", 70),
+    ("deposit", 20),
+    ("withdraw", 60),
+    ("deposit", 0)
+]
+
+for i, (operation, amount) in enumerate(operations, 1):
+    if operation == "deposit":
+        result = w.deposit(amount)
+    else:
+        result = w.withdraw(amount)
+
+    if not result:
+        rejected.append(i)
+
+print("Rejected:", rejected)
+print("Balance:", w.balance)
+
+
+Q3. Calculate Pay for Different Employees
+
+from abc import ABC, abstractmethod
+
+class Employee(ABC):
+    @abstractmethod
+    def pay(self):
+        pass
+
+
+class SalariedEmployee(Employee):
+    def __init__(self, name, salary):
+        self.name = name
+        self.salary = salary
+
+    def pay(self):
+        return self.salary
+
+
+class HourlyEmployee(Employee):
+    def __init__(self, name, hours, rate):
+        self.name = name
+        self.hours = hours
+        self.rate = rate
+
+    def pay(self):
+        return self.hours * self.rate
+
+
+employees = [
+    SalariedEmployee("Ravi", 25000),
+    HourlyEmployee("Anu", 80, 200)
+]
+
+total = 0
+
+for emp in employees:
+    amount = emp.pay()
+    print(f"{emp.name}: {amount}")
+    total += amount
+
+print("Total:", total)
+
+
+Q4. Track the Longest Alert Streak
+
+class AlertTracker:
+    def __init__(self, threshold):
+        self.__threshold = threshold
+
+    def is_alert(self, value):
+        pass
+
+    def longest_streak(self, readings):
+        longest = 0
+        current = 0
+
+        for value in readings:
+            if self.is_alert(value):
+                current += 1
+                longest = max(longest, current)
+            else:
+                current = 0
+
+        return longest
+
+
+class HighAlert(AlertTracker):
+    def is_alert(self, value):
+        return value > self._AlertTracker__threshold
+
+
+class LowAlert(AlertTracker):
+    def is_alert(self, value):
+        return value < self._AlertTracker__threshold
+
+
+threshold = 10
+readings = [12, 14, 10, 8, 7, 6, 11]
+
+high = HighAlert(threshold)
+low = LowAlert(threshold)
+
+print("HighAlert:", high.longest_streak(readings))
+print("LowAlert:", low.longest_streak(readings))
+
+
+Q5. Select Students for an Interview
+
+students = [
+    ("Anu", 70, 80),
+    ("Dev", 90, 75),
+    ("Raj", 69, 95),
+    ("Ira", 85, 90)
+]
+
+selected = filter(
+    lambda s: s[1] >= 70 and s[2] >= 80,
+    students
+)
+
+names = list(map(lambda s: s[0], selected))
+
+print(names)
+
+Q6. Find the Total Order Value
+
+from functools import reduce
+
+orders = [(50, 3), (20, 0), (-5, 4), (12, 5)]
+
+valid_orders = filter(
+    lambda x: x[0] > 0 and x[1] > 0,
+    orders
+)
+
+values = map(
+    lambda x: x[0] * x[1],
+    valid_orders
+)
+
+total = reduce(lambda a, b: a + b, values, 0)
+
+print(total)
+
+Q7. Read Data in Batches
+
+class BatchIterator:
+    def __init__(self, items, k):
+        self.items = items
+        self.k = k
+        self.index = 0
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.index >= len(self.items):
+            raise StopIteration
+
+        batch = self.items[self.index:self.index + self.k]
+        self.index += self.k
+
+        return batch
+
+
+items = [3, 6, 9, 12, 15]
+k = 2
+
+obj = BatchIterator(items, k)
+
+for batch in obj:
+    print(batch)
+
+Q8. Compress Consecutive Events
+
+def compress_events(events):
+    if not events:
+        return
+
+    current = events[0]
+    count = 1
+
+    for event in events[1:]:
+        if event == current:
+            count += 1
+        else:
+            yield (current, count)
+            current = event
+            count = 1
+
+    yield (current, count)
+
+
+events = ["A", "A", "B", "A", "A", "A", "C"]
+
+result = list(compress_events(events))
+
+print(result)
+
